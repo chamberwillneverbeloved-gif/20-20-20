@@ -14,14 +14,13 @@ permissions:
 
 jobs:
   build:
-    name: Build APK
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java 17
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -32,7 +31,12 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Build Android APK
+      - name: Verify project
+        run: |
+          test -f 2020_Eye_Timer_Android/AndroidApp/settings.gradle.kts
+          test -f 2020_Eye_Timer_Android/AndroidApp/app/build.gradle.kts
+
+      - name: Build APK
         run: gradle -p 2020_Eye_Timer_Android/AndroidApp assembleDebug
 
       - name: Upload APK
