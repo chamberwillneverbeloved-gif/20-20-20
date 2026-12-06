@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10151d"><link rel="manifest" href="manifest.webmanifest">
+<title>20-20-20 Eye Timer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10151d;color:#eef4fb;font-family:system-ui,Segoe UI,sans-serif;min-height:100vh;display:grid;place-items:center}
+main{width:min(92vw,440px);padding:28px;background:#18212d;border:1px solid #2c3b4d;border-radius:24px;text-align:center}
+.kicker{letter-spacing:.18em;color:#93a8bd;font-size:12px;font-weight:700}.time{font-size:clamp(64px,18vw,88px);font-weight:800;color:#a8d8c8;margin:22px 0 8px}
+.status{color:#c4d0dd;min-height:48px}button{border:0;border-radius:12px;padding:13px 22px;margin:6px;background:#a8d8c8;color:#10201b;font-weight:700;font-size:15px}
+.secondary{background:#304153;color:white}.options{margin-top:24px;text-align:left;color:#d6e0eb;font-size:14px}.options label{display:block;margin:12px 0}
+.note{font-size:12px;color:#93a8bd;line-height:1.5;margin-top:22px}
+</style></head>
+<body><main><div class="kicker">20 · 20 · 20 EYE BREAK TIMER</div><div id="time" class="time">20:00</div><div id="status" class="status">Ready</div>
+<button id="start">Start</button><button class="secondary" id="reset">Reset</button>
+<div class="options">
+<label><input type="checkbox" id="sound" checked> Quiet lo-fi tone during break</label>
+<label><input type="checkbox" id="notify" checked> Browser notifications</label>
+</div>
+<div class="note">Browser timers may pause when the browser is closed or heavily backgrounded. For reliable automatic startup and background timing, use the native Android app project.</div>
+</main>
+<script>
+let remaining=1200, running=false, breaking=false, timer=null, audioCtx=null, osc=[];
+const $=id=>document.getElementById(id);
+function draw(){ $('time').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0'); }
+async function notify(msg){if($('notify').checked&&'Notification'in window){if(Notification.permission==='default')await Notification.requestPermission();if(Notification.permission==='granted')new Notification('20-20-20 Eye Timer',{body:msg});}}
+function soundOn(){if(!$('sound').checked)return;try{audioCtx=new AudioContext();[110,164.8,220,329.6].forEach((f,i)=>{let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=f;g.gain.value=.012/(i+1);o.connect(g).connect(audioCtx.destination);o.start();osc.push(o);});}catch(e){}}
+function soundOff(){osc.forEach(o=>{try{o.stop()}catch(e){}});osc=[];if(audioCtx){audioCtx.close();audioCtx=null;}}
+function tick(){if(!running)return;remaining--;draw();if(remaining<=0){if(!breaking){breaking=true;remaining=20;$('status').textContent='Break: look at something about 20 feet away';notify('Take a 20-second eye break.');soundOn();}else{soundOff();breaking=false;remaining=1200;$('status').textContent='Break complete. Next focus cycle.';notify('Break complete.');}}}
+$('start').onclick=()=>{running=!running;$('start').textContent=running?'Pause':'Resume';$('status').textContent=running?'Timer running':'Paused';if(running&&!timer)timer=setInterval(tick,1000);};
+$('reset').onclick=()=>{running=false;breaking=false;remaining=1200;clearInterval(timer);timer=null;soundOff();$('start').textContent='Start';$('status').textContent='Reset';draw();};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+draw();
+</script></body></html>
