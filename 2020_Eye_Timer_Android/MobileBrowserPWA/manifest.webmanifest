@@ -1,9 +1,0 @@
-{
-  "name": "20-20-20 Eye Break Timer",
-  "short_name": "Eye Timer",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#10151d",
-  "theme_color": "#10151d",
-  "icons": []
-}
